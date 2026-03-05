@@ -1,0 +1,111 @@
+﻿@page "/inventory"
+@rendermode InteractiveServer
+
+@using Frontend.Models
+@using Frontend.Services
+@inject ProductService ProductService
+
+<h3>Inventory</h3>
+
+<h4>Add Product</h4>
+
+<input placeholder="Name" @bind="newProduct.Name" />
+<input placeholder="Quantity" type="number" @bind="newProduct.Quantity" />
+<input placeholder="Price" type="number" step="0.01" @bind="newProduct.Price" />
+
+<button @onclick="AddProduct">Add</button>
+
+<hr />
+
+<h4>Products List</h4>
+
+@if (products == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <table border="1">
+        <thead>
+            <tr>
+                <th>Id</th>
+                <th>Name</th>
+                <th>Quantity</th>
+                <th>Price</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var p in products)
+            {
+                <tr>
+                    <td>@p.Id</td>
+
+                    <td>
+                        <input @bind="p.Name" />
+                    </td>
+
+                    <td>
+                        <input type="number" @bind="p.Quantity" />
+                    </td>
+
+                    <td>
+                        <input type="number" step="0.01" @bind="p.Price" />
+                    </td>
+
+                    <td>
+                        <button @onclick="async () => await UpdateProduct(p)">Update</button>
+
+                        <button @onclick="async () => await DeleteProduct(p.Id)">
+                            Delete
+                        </button>
+                    </td>
+
+                </tr>
+            }
+        </tbody>
+
+    </table>
+}
+
+@code {
+
+    List<Product>? products;
+
+    Product newProduct = new Product();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProducts();
+    }
+
+    async Task LoadProducts()
+    {
+        products = await ProductService.GetProductsAsync();
+    }
+
+    async Task AddProduct()
+    {
+        await ProductService.AddProductAsync(newProduct);
+
+        newProduct = new Product();
+
+        await LoadProducts();
+    }
+
+    async Task UpdateProduct(Product product)
+    {
+        await ProductService.UpdateProductAsync(product);
+
+        await LoadProducts();
+    }
+
+    async Task DeleteProduct(int id)
+    {
+        await ProductService.DeleteProductAsync(id);
+
+        await LoadProducts();
+    }
+
+}
